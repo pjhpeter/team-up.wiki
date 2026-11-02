@@ -21,7 +21,7 @@ flowchart LR
   S --> A[arch 架构师]
   S --> L[arch-lite 写方案]
   S --> R[reviewer 评方案]
-  S --> D[dev 开发]
+  S --> D[dev-fe 前端开发<br/>dev-be 后端开发]
   S --> C[code-review 评代码]
   S --> T[test 测试]
   S --> G[(GitLab<br/>issue/进度/MR)]
@@ -40,7 +40,9 @@ flowchart LR
 | reviewer 方案评审 | 独立评审方案 | Claude Code + Opus，effort high |
 | precheck 取证 | 机械阅读、找证据，只出证据不下结论 | omp + Opus，thinking low |
 | code-review 代码评审 | 评代码、终审测试用例 | omp + Opus，thinking medium |
-| dev 开发 | 按方案和用例写代码 | omp + GPT，thinking low |
+| dev-fe 前端开发 | 按方案和用例写前端代码，只改前端仓库 | omp + GPT，thinking low |
+| dev-be 后端开发 | 按方案和用例写后端代码，只改后端仓库 | omp + GPT，thinking low |
+| dev 开发 | 不分前后端的仓库（脚本、工具）用它 | omp + GPT，thinking low |
 | test 测试 | 写用例、跑自动化测试、截图取证 | Codex + GPT，effort low |
 
 ## 一个需求经过哪些阶段
@@ -63,6 +65,40 @@ flowchart TD
 
 - 双括号的三步一定停下来等你：**确认难度判定**（不同意可以直接改档）、**确认方案**、**合并 main**。main 的合并请求永远不会自动合并。
 - 评审轮数有上限，超过就按架构师意见定，不无限扯皮。
+
+## 前后端都要改时：两个人同时写
+
+**问题**：以前只有一个开发者，后端写完才轮到前端，前端只能干等。
+**办法**：先把接口定下来，前端、后端各派一个开发者同时写。只有浏览器测试要等后端部署好。
+**为什么先定接口**：不定接口就拆，两边会各写各的，最后返工，比不拆还慢。
+
+```mermaid
+flowchart TD
+  J[架构师判定难度<br/>同时写出接口约定] --> OK{{你确认判定}}
+  OK --> B1[dev-be 写后端]
+  OK --> F1[dev-fe 写前端<br/>测试里先模拟接口]
+  B1 --> B2[后端代码评审]
+  F1 --> F2[前端代码评审]
+  B2 --> B3[后端测试<br/>逐条验证接口]
+  B3 --> B4[后端合入 develop<br/>部署 + 冒烟]
+  F2 --> W((等后端部署好))
+  B4 --> W
+  W --> F3[前端真实浏览器测试<br/>连真实后端]
+  F3 --> F4[前端合入 develop<br/>冒烟]
+  F4 --> M{{你合并 main<br/>先后端、再前端}}
+```
+
+| 规则 | 一句话说明 |
+| --- | --- |
+| 什么时候拆 | 同一个需求前端、后端都要改；只改一边就只派一边 |
+| 接口约定 | 路径、请求和返回的字段、错误码、旧前端调新后端会怎样；写不出来先问清楚 |
+| 难度不变 | 简单、中等任务也能拆，不会因为拆了就变成「复杂」 |
+| 接口要改 | 先停下，架构师拍板，两边都按新约定改，受影响部分重新看一遍 |
+| 各管各的仓库 | 前端开发只改前端仓库，后端开发只改后端仓库 |
+| 合并顺序 | 后端先进 develop；用到新接口的前端不能比后端先进 develop |
+| 上线顺序 | 先合并、部署后端，再合并前端 |
+
+详细规则见 [PROTOCOL「前后端并行开发」](https://git.bootingai.net/ai-hub/skills/workflow/team-up/-/blob/main/PROTOCOL.md)。
 
 ## GitLab 上怎么看进度
 
@@ -158,5 +194,6 @@ hwf run team-up --input task="issue 链接或具体需求"
 ## 想改流程
 
 在 `~/.hwf` 里建分支 → 改 → 跑 `python3 -m unittest discover -s tests -p 'test_*.py'` → 推送开合并请求。合并后其他人 `git -C ~/.hwf pull` 即生效。
+
 
 
