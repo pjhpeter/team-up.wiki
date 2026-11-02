@@ -106,7 +106,7 @@ flowchart TD
 
 群里使用时，每句话（包括话题里的回复）都要 @机器人，它才收得到；私聊不用。
 
-每人一套：每人建一个飞书自建应用，桥跑在自己电脑上；还要一个**你本人 GitLab 账号**的个人访问令牌（存在钥匙串里），因为收件箱只认你本人的发言，Agent 账号说的话会被当成 Agent 自己的。完整接入步骤见仓库 README「从飞书提需求」一节。
+每人一套：每人建一个飞书自建应用，桥跑在自己电脑上；还要一个**你本人 GitLab 账号**的个人访问令牌（存在钥匙串里），因为收件箱只认你本人的发言，Agent 账号说的话会被当成 Agent 自己的。完整接入步骤、用法和排查见 [飞书接入](飞书接入)。
 
 ## 怎么装
 
@@ -124,7 +124,7 @@ python3 ~/.hwf/scripts/init-project.py ~/code/<仓库> --apply \
 # 3. 在一个 Herdr 窗格里常驻收件箱（想用 GitLab 指挥时）
 python3 ~/.hwf/scripts/gitlab-inbox.py
 
-# 4. 想用飞书指挥时，再开一个窗格常驻飞书桥（先按 README 配好）
+# 4. 想用飞书指挥时，再开一个窗格常驻飞书桥（先按 Wiki「飞书接入」配好）
 python3 ~/.hwf/scripts/feishu-bridge.py
 ```
 
@@ -158,4 +158,5 @@ hwf run team-up --input task="issue 链接或具体需求"
 ## 想改流程
 
 在 `~/.hwf` 里建分支 → 改 → 跑 `python3 -m unittest discover -s tests -p 'test_*.py'` → 推送开合并请求。合并后其他人 `git -C ~/.hwf pull` 即生效。
+
 
