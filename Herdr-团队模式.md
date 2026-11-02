@@ -93,6 +93,19 @@ flowchart TD
 
 需要你拍板时，它会在 issue 里 @你，同时发手机通知（ntfy）。
 
+## 在飞书里指挥它（可选）
+
+不想开 GitLab 时，可以直接在飞书私聊自己的机器人（或在群里 @它）。飞书桥只负责来回搬消息，Agent 还是只看 GitLab，所以上面的指令在飞书里一样能用。
+
+| 在飞书里发 | 它的反应 |
+| --- | --- |
+| `需求：<内容>` 或 `/需求 <内容>` | 用你的名义建 issue（打 `herdr-auto`、指派给 Agent），在这条消息下回 issue 链接 |
+| `#123 <内容>` 或贴 issue 链接 | 把这个飞书话题关联到已有 issue，内容写成评论 |
+| 在上面的话题里回复 | 写成该 issue 的评论；`/go`、`/status`、`/new` 照常生效 |
+| Agent 在 issue 里发评论 | 几十秒内出现在同一个飞书话题里（太长会截断，附全文链接） |
+
+每人一套：每人建一个飞书自建应用，桥跑在自己电脑上；还要一个**你本人 GitLab 账号**的个人访问令牌（存在钥匙串里），因为收件箱只认你本人的发言，Agent 账号说的话会被当成 Agent 自己的。完整接入步骤见仓库 README「从飞书提需求」一节。
+
 ## 怎么装
 
 前提：装好 Herdr 和 hwf 插件、`glab`（已登录）、要用到的 Agent 命令行（omp / claude / codex）。
@@ -108,6 +121,9 @@ python3 ~/.hwf/scripts/init-project.py ~/code/<仓库> --apply \
 
 # 3. 在一个 Herdr 窗格里常驻收件箱（想用 GitLab 指挥时）
 python3 ~/.hwf/scripts/gitlab-inbox.py
+
+# 4. 想用飞书指挥时，再开一个窗格常驻飞书桥（先按 README 配好）
+python3 ~/.hwf/scripts/feishu-bridge.py
 ```
 
 `init-project.py` 会补齐：9 个标签、登记池、需求看板、收件箱登记、仓库里的 `docs/agents/herdr-project.yaml` 等说明文件。可重复运行，已有的不会重建。
@@ -140,3 +156,4 @@ hwf run team-up --input task="issue 链接或具体需求"
 ## 想改流程
 
 在 `~/.hwf` 里建分支 → 改 → 跑 `python3 -m unittest discover -s tests -p 'test_*.py'` → 推送开合并请求。合并后其他人 `git -C ~/.hwf pull` 即生效。
+
