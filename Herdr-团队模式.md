@@ -43,7 +43,8 @@ flowchart LR
 | dev-fe 前端开发 | 按方案和用例写前端代码，只改前端仓库 | omp + GPT，thinking low |
 | dev-be 后端开发 | 按方案和用例写后端代码，只改后端仓库 | omp + GPT，thinking low |
 | dev 开发 | 不分前后端的仓库（脚本、工具）用它 | omp + GPT，thinking low |
-| test 测试 | 写用例、跑自动化测试、截图取证 | Codex + GPT，effort low |
+| test 测试 | 写用例、跑浏览器自动化测试、截图取证 | omp + GPT，thinking low |
+| test-electron 桌面测试 | 只在必须验证桌面应用（Electron）时用 | Codex + GPT，effort low |
 
 ## 一个需求经过哪些阶段
 
@@ -66,6 +67,34 @@ flowchart TD
 
 - 双括号的三步一定停下来等你：**确认判定**（不同意可以直接改其中一个开关）、**确认方案**、**合并 main**。main 的合并请求永远不会自动合并。
 - 评审轮数有上限，超过就按架构师意见定，不无限扯皮。
+
+## 自动化测试怎么省时间
+
+**问题**：11 月 2 日后，自动化测试占了成员工时的 42%（58.6 小时里的 24.9 小时），是最耗时的环节。有的需求前两次测试控制不了浏览器，一张截图都没拿到；会话越跑越长，模型也越来越慢。
+**办法**：开测前先检查，普通测试只开网页，每次测试开新会话。
+**为什么**：不先检查，要跑一轮才发现测不了；再派一次，结果还是一样。
+
+```mermaid
+flowchart TD
+  S[开新会话] --> P[预检<br/>不超过 10 分钟]
+  P --> Q{版本、服务、浏览器<br/>和主要流程都正常？}
+  Q -->|否| B[立即停下，报阻塞<br/>调度者按原因找人处理]
+  Q -->|是| C{条件造得出来吗？}
+  C -->|全部造不出| B
+  C -->|部分造不出| H[这些点标阻塞<br/>其余照测]
+  C -->|都造得出| T[跑验收点，截图取证]
+  H --> T
+```
+
+| 规则 | 一句话说明 |
+| --- | --- |
+| 预检 4 件事 | 版本和服务对、浏览器能控制、主要流程走得通（含账号、权限、积分和后端接口）、测试条件造得出 |
+| 造条件失败 | 正式测试时同一个验收点连续失败 2 次，就标阻塞，跳到下一点 |
+| 不得原样重派 | 阻塞原因没变，调度者不能再派同样的测试 |
+| 要求不放松 | 预检不过，浏览器测试和截图要求仍未满足，不能关单 |
+| 用哪个角色 | 默认用 `test`；改动涉及桌面主进程、preload、安装更新或其他原生能力，或需求明确要求验证桌面应用，才用 `test-electron`；两边都涉及就分开测 |
+| 怎么启动 | 按各仓库 `AGENTS.md` 规定的命令；web-v1 普通测试用 `pnpm run start:web:develop`，桌面测试用 `pnpm run start:develop` |
+| 会话长度 | 每次测试（含复测）开新会话，只有等用户登录这类中途答复才留在原会话；omp 成员和 `test-electron` 约 20 万词元压缩上下文 |
 
 ## 架构师对最终结果负责
 
@@ -210,8 +239,9 @@ hwf run team-up --input task="issue 链接或具体需求"
   profiles:
     dev:
       kind: omp
-      args: ["--model", "<你的模型>", "--thinking", "low", "--approval-mode", "yolo"]
+      args: ["--config", "<你的主目录>/.hwf/member-omp.yml", "--model", "<你的模型>", "--thinking", "low", "--approval-mode", "yolo"]
   ```
+  这里要写完整路径。覆盖 omp 成员时记得带上 `--config`，否则约 20 万词元压缩的设置不生效。
 - **任务记录在哪**：仓库里的 `.hwf/tmp/<任务标识>/`（不提交），INDEX 和 STATE.md 记着做到哪、下一步是什么。
 
 ## 已知限制
@@ -223,7 +253,7 @@ hwf run team-up --input task="issue 链接或具体需求"
 
 ## 想改流程
 
-在 `~/.hwf` 里建分支 → 改 → 跑 `python3 -m unittest discover -s tests -p 'test_*.py'` → 推送开合并请求。合并后其他人 `git -C ~/.hwf pull` 即生效。
+在 `~/.hwf` 里建分支 → 改 → 跑 `python3 -m unittest discover -s tests -p 'test_*.py'` → 推送开合并请求。合并后其他人运行 `git -C ~/.hwf pull` 即生效；如果改了 `herdr/config.yaml`，还要再运行 `sh ~/.hwf/install.sh`，因为别人电脑上的角色配置是复制的一份。
 
 
 
