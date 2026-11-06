@@ -23,7 +23,8 @@ flowchart LR
   S --> R[reviewer 评方案]
   S --> D[dev-fe 前端开发<br/>dev-be 后端开发]
   S --> C[code-review 评代码]
-  S --> T[test 测试]
+  S --> W[test-writer 写用例]
+  S --> T[test 执行测试<br/>test-electron 测桌面]
   S --> G[(GitLab<br/>issue/进度/MR)]
   U -. 评论回复 .-> I
 ```
@@ -43,8 +44,9 @@ flowchart LR
 | dev-fe 前端开发 | 按方案和用例写前端代码，只改前端仓库 | omp + GPT，thinking low |
 | dev-be 后端开发 | 按方案和用例写后端代码，只改后端仓库 | omp + GPT，thinking low |
 | dev 开发 | 不分前后端的仓库（脚本、工具）用它 | omp + GPT，thinking low |
-| test 测试 | 写用例、跑浏览器自动化测试、截图取证 | omp + GPT，thinking low |
-| test-electron 桌面测试 | 只在必须验证桌面应用（Electron）时用 | Codex + GPT，effort low |
+| test-writer 写用例 | 写测试用例、按评审回改、补定向断言 | omp + `gpt-6.1-sol`，thinking high |
+| test 测试 | 执行浏览器自动化测试、截图取证 | omp + `gpt-6-luna`，thinking medium |
+| test-electron 桌面测试 | 只在必须验证桌面应用（Electron）时执行测试 | Codex + `gpt-6-luna`，effort medium |
 
 ## 一个需求经过哪些阶段
 
@@ -70,7 +72,7 @@ flowchart TD
 
 ## 自动化测试怎么省时间
 
-**问题**：11 月 2 日后，自动化测试占了成员工时的 42%（58.6 小时里的 24.9 小时），是最耗时的环节。有的需求前两次测试控制不了浏览器，一张截图都没拿到；会话越跑越长，模型也越来越慢。
+**问题**：11 月 2 日后，自动化测试占了成员工时的约 41%（约 57 小时里的约 23 小时），是最耗时的环节。有的需求前两次测试控制不了浏览器，一张截图都没拿到；会话越跑越长，模型也越来越慢。
 **办法**：开测前先检查，普通测试只开网页，每次测试开新会话。
 **为什么**：不先检查，要跑一轮才发现测不了；再派一次，结果还是一样。
 
@@ -92,7 +94,8 @@ flowchart TD
 | 造条件失败 | 正式测试时同一个验收点连续失败 2 次，就标阻塞，跳到下一点 |
 | 不得原样重派 | 阻塞原因没变，调度者不能再派同样的测试 |
 | 要求不放松 | 预检不过，浏览器测试和截图要求仍未满足，不能关单 |
-| 用哪个角色 | 默认用 `test`；改动涉及桌面主进程、preload、安装更新或其他原生能力，或需求明确要求验证桌面应用，才用 `test-electron`；两边都涉及就分开测 |
+| 模型怎么分工 | 写用例决定测什么，用 `gpt-6.1-sol` + 高思考；执行测试用更便宜的 `gpt-6-luna` + 中思考。测试只用 GPT 模型 |
+| 用哪个角色 | 执行测试默认用 `test`；改动涉及桌面主进程、preload、安装更新或其他原生能力，或需求明确要求验证桌面应用，才用 `test-electron`；两边都涉及就分开测 |
 | 怎么启动 | 按各仓库 `AGENTS.md` 规定的命令；web-v1 普通测试用 `pnpm run start:web:develop`，桌面测试用 `pnpm run start:develop` |
 | 会话长度 | 每次测试（含复测）开新会话，只有等用户登录这类中途答复才留在原会话；omp 成员和 `test-electron` 约 20 万词元压缩上下文 |
 
