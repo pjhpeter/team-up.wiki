@@ -39,7 +39,7 @@ flowchart LR
 | arch-lite 方案作者 | 写技术方案、按评审意见修改，不评审自己的方案 | Codex + `gpt-6.2-astra`，medium |
 | precheck 取证 | 找证据，只出证据不下结论 | Codex + `gpt-6.2-astra`，low |
 | code-review 代码评审 | 评代码、终审测试用例、开发前核验测试是否真的会失败 | Codex + `gpt-6.2-astra`，medium |
-| dev-fe / dev-be / dev | 分别负责前端、后端、不分端的仓库；debug 模式也用它们 | Claude Code + `qwen4-max[1M]`，思考 high |
+| dev-fe / dev-be / dev | 分别负责前端、后端、不分端的仓库；debug 模式也用它们 | Claude Code + `qwen4-max[1M]`，思考 medium |
 | test-writer 写用例 | 写测试用例、按评审回改 | Codex + `gpt-6.2-sol`，high |
 | test 测试 | 统一执行网页和 Electron 测试，按需求选择启动方式 | Codex + `gpt-6.2-sol`，medium |
 
