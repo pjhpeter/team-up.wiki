@@ -358,7 +358,7 @@ hwf run team-up --input task="issue 链接或具体需求"
 
 - **换成自己的 Agent 账号或白名单**：在本机 `~/.hwf/gitlab-inbox.local.json` 里覆盖 `allowed_users` 等键，不用改入库配置。
 - **角色模型统一维护**：改全局 `herdr/config.yaml`，不要在同一台电脑的各仓库重复覆盖角色。安装脚本建立的全局配置链接指向它；有历史本地覆盖时先核对，避免改了全局却没生效。
-- **任务记录在哪**：仓库里的 `.hwf/tmp/<任务标识>/`（不提交），INDEX 和 STATE.md 记着做到哪、下一步是什么。
+- **任务记录和截图证据在哪**：统一在仓库里的 `.hwf/tmp/<任务标识>/`（不提交，测试截图在其中的 `testing/<轮次>/`），不在仓库或工作树根目录直接新建 `testing/`、`evidence/`；INDEX 和 STATE.md 记着做到哪、下一步是什么。
 
 ## 已知限制
 
