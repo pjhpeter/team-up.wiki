@@ -39,7 +39,7 @@ flowchart LR
 | arch-lite 方案作者 | 写技术方案、按评审意见修改，不评审自己的方案 | Codex + `gpt-6.2-astra`，medium |
 | precheck 取证 | 找证据，只出证据不下结论 | Codex + `gpt-6.2-astra`，low |
 | code-review 代码评审 | 评代码、终审测试用例、开发前核验测试是否真的会失败 | Codex + `gpt-6.2-astra`，medium |
-| dev-fe / dev-be / dev | 分别负责前端、后端、不分端的仓库；debug 模式也用它们 | Claude Code + `qwen4-max[1M]`，思考 medium |
+| dev-fe / dev-be / dev | 分别负责前端、后端、不分端的仓库；debug 模式也用它们 | Codex + `gpt-6.2-sol`，medium |
 | test-writer 写用例 | 写测试用例、按评审回改 | Codex + `gpt-6.2-sol`，high |
 | test 测试 | 统一执行网页和 Electron 测试，按需求选择启动方式 | Codex + `gpt-6.2-sol`，medium |
 
@@ -328,7 +328,7 @@ flowchart TD
 每人一套：每人建一个飞书自建应用，桥跑在自己电脑上；还要一个**你本人 GitLab 账号**的个人访问令牌（存在钥匙串里），因为收件箱只认你本人的发言，Agent 账号说的话会被当成 Agent 自己的。完整接入步骤、用法和排查见 [飞书接入](飞书接入)。
 ## 怎么装
 
-前提：装好 Herdr 和 hwf 插件、`glab`（已登录）、要用到的 Agent 命令行（omp / claude / codex）。
+前提：装好 Herdr 和 hwf 插件、`glab`（已登录）、要用到的 Agent 命令行（omp / droid / codex）。
 
 ```sh
 # 1. 装流程（也会把成员用的 skill 链接到各 Agent）
