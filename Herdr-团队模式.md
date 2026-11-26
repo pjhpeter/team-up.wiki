@@ -30,7 +30,12 @@ flowchart LR
 
 ## 角色与模型
 
-角色用什么工具、什么模型写在 [`herdr/config.yaml`](https://git.bootingai.net/ai-hub/skills/workflow/team-up/-/blob/main/herdr/config.yaml)，改那里即可。当前配置：
+所有角色（交付团队 + 后台服务）的工具、模型与思考强度统一写在 [`roles.yaml`](https://git.bootingai.net/ai-hub/skills/workflow/team-up/-/blob/main/roles.yaml)，改这一处即可：
+
+- 改了交付团队（`team` 段）：运行 `python3 ~/.hwf/scripts/role_config.py sync` 同步生成 `herdr/config.yaml`（可用 `role_config.py show` 一键总览，`role_config.py check` 校验是否同步）。
+- 改了后台服务（`services` 段：`secretary`、`proactive`、`retrospect`、`typesafe`）：免重启热生效，下一次调用自动切换对应 CLI 工具与模型。
+
+当前配置：
 
 | 角色 | 干什么 | 工具 + 模型 |
 | --- | --- | --- |
@@ -42,8 +47,12 @@ flowchart LR
 | dev-fe / dev-be / dev | 分别负责前端、后端、不分端的仓库；debug 模式也用它们 | Codex + `gpt-6.2-sol`，medium |
 | test-writer 写用例 | 写测试用例、按评审回改 | Codex + `gpt-6.2-sol`，high |
 | test 测试 | 统一执行网页和 Electron 测试，按需求选择启动方式 | Codex + `gpt-6.2-sol`，medium |
+| secretary 秘书（后台服务） | 飞书消息意图识别、批量传话、总览答疑 | omp + `jc-gpt/gpt-6-luna`，medium |
+| proactive 主动接活（后台服务） | GitLab 闲置 issue / 失败流水线研判与只读排查 | omp + `jc-gpt/gpt-6-luna`，medium |
+| retrospect 周期复盘（后台服务） | 周二/周五中午过程复盘与 Jev 关卡演进 | droid + `gemini-4-carbon`，high |
+| typesafe Jev（后台服务） | 概率快筛、免打扰补判、红线语义预检 | TypeSafe + `jev-1.14.0` |
 
-以上是当前默认值；实际角色参数以全局配置和本次明确授权为准。模型不可用时先报告，临时换模型要你同意。
+以上是当前默认值；实际角色参数以全局配置 `roles.yaml` 和本次明确授权为准。模型不可用时先报告，临时换模型要你同意。
 
 **成员的具体做法写在 skill 里**（skill：给 Agent 的操作手册，装在 `~/.hwf/skills/`）。协议只管「什么时候做、谁做、几轮、怎样算过」，skill 管「怎么做」：
 
@@ -334,7 +343,7 @@ flowchart TD
 ## 每周二、周五中午自动复盘（含 Jev 关卡自动演进）
 
 **问题**：平时只顾着把手头需求做完，像旧群退群后还在每分钟拉消息、空闲成员窗口和历史工作目录堆积、状态文件越写越厚这类慢性摩擦，很容易一直拖着没人管；同时审前预检和交卷门禁如果一直写死不变，新冒出来的重复疏漏拦不住，早已被脚本兜住的老规则又白跑。
-**办法**：常驻收件箱在每周二、周五中午 12:00 自动汇总本周期「交付流程、飞书桥、收件箱、Jev 五道关卡」的过程数据，用 `droid`（`gemini-4-carbon`，思考 `high`）只读抽查规则与脚本后，生成按优先级排列的可优化点列表，并对 `jev-gates.json` 执行**受保护自动生效**——安全与授权红线锁死不动，重复出现 ≥2 次的同类评审/测试打回自动新增进关卡 4/5 清单，满 30 天且评估 ≥30 次零命中（或高豁免、已被脚本替代）的非红线旧规则自动淘汰，跑过回归单测才正式生效（失败自动回滚）。
+**办法**：常驻收件箱在每周二、周五中午 12:00 自动汇总本周期「交付流程、飞书桥、收件箱、Jev 五道关卡」的过程数据，按 `roles.yaml` 的 `services.retrospect` 配置（默认 `droid` + `gemini-4-carbon`，思考 `high`）只读抽查规则与脚本后，生成按优先级排列的可优化点列表，并对 `jev-gates.json` 执行**受保护自动生效**——安全与授权红线锁死不动，重复出现 ≥2 次的同类评审/测试打回自动新增进关卡 4/5 清单，满 30 天且评估 ≥30 次零命中（或高豁免、已被脚本替代）的非红线旧规则自动淘汰，跑过回归单测才正式生效（失败自动回滚）。
 **为什么这样做**：电脑中午合盖也没关系，72 小时内唤醒会自动补跑当期；已经在本周期提交修好且未复发的旧问题会自动剔除，只把真正值得改的点和已自动生效的关卡清单变更推到飞书秘书私聊，同时保存本机单文件图文交互报告 `~/.hwf/state/retrospect-latest.html`（可在表格里直接勾选「要做 / 调整 / 先不做」并一键复制待办指令给 Agent，页尾附本周期核心四问自检）并发送 `ntfy` 提醒。随时想手动跑一次可执行：`python3 ~/.hwf/scripts/retrospect.py run --days 3.5 --no-notify --open`。
 
 ## 怎么装
@@ -368,7 +377,7 @@ hwf run team-up --input task="issue 链接或具体需求"
 ## 用自己的配置
 
 - **换成自己的 Agent 账号或白名单**：在本机 `~/.hwf/gitlab-inbox.local.json` 里覆盖 `allowed_users` 等键，不用改入库配置。
-- **角色模型统一维护**：改全局 `herdr/config.yaml`，不要在同一台电脑的各仓库重复覆盖角色。安装脚本建立的全局配置链接指向它；收件箱会自动把 `herdr/` 变更提醒给在途调度者，下次派活经 `member-start.py` 会自动把旧执行体或旧模型窗格重启到新配置。
+- **角色模型统一维护**：所有交付团队和后台服务的工具、模型、思考强度都统一改全局 `roles.yaml`，不要在同一台电脑的各仓库重复覆盖角色。改了 `team` 段后跑 `python3 ~/.hwf/scripts/role_config.py sync` 同步到 `herdr/config.yaml`（安装脚本建立的全局配置链接指向它）；收件箱会自动把 `roles.yaml` / `herdr/` 变更提醒给在途调度者，下次派活经 `member-start.py` 会自动把旧执行体或旧模型窗格重启到新配置；改了 `services` 段免重启热生效。
 - **任务记录和录屏/截图证据在哪**：统一在仓库里的 `.hwf/tmp/<任务标识>/`（不提交，仅放文本报告、JSON/哈希摘要、单测快照及 `testing/<轮次>/` 下的截图与压缩 `.mp4` 录屏；拆检 `app.asar`、`.dmg`、`.app` 等大产物一律解压到 `/tmp/hwf-inspect-<编号>/` 并在当轮提取摘要后删除），不在仓库或工作树根目录直接新建 `testing/`、`evidence/`；INDEX 和 `STATE.md` 记着做到哪、下一步是什么（`STATE.md` 写长后会自动把早期阶段记录无损归档到同目录 `STATE-history.md`，保持当前上下文轻便）。
 
 ## 已知限制
