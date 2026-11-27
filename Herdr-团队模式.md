@@ -41,10 +41,10 @@ flowchart LR
 | --- | --- | --- |
 | scheduler 调度者 | 组队、派活、推进阶段、维护 issue；**自己不写代码、不评审** | omp，跟随发起时的模型 |
 | arch 架构师 | 需求理解卡、两个开关判定、独立方案评审、关键取舍、风险终审和最终验收；只定业务契约与安全底线，不写方案或具体单测细节清单 | agy + `gemini-4-neon-xhigh`，思考 xhigh |
-| arch-lite 方案作者 | 写技术方案、按评审意见修改，不评审自己的方案 | Codex + `gpt-6.2-astra`，medium |
+| arch-lite 方案作者 | 写技术方案、按评审意见修改，不评审自己的方案 | agy + `claude-opus-5-5-medium`，思考 medium |
 | precheck 取证 | 找证据，只出证据不下结论 | Codex + `gpt-6.2-astra`，low |
 | code-review 代码评审 | 评代码、终审测试用例、开发前核验测试是否真的会失败 | Codex + `gpt-6.2-astra`，medium |
-| dev-fe / dev-be / dev | 分别负责前端、后端、不分端的仓库；debug 模式也用它们 | Codex + `gpt-6.2-sol`，medium |
+| dev-fe / dev-be / dev | 分别负责前端、后端、不分端的仓库；debug 模式也用它们 | agy + `gemini-4-hydrogen-medium`，思考 medium |
 | test-writer 写用例 | 写测试用例、按评审回改 | Codex + `gpt-6.2-sol`，high |
 | test 测试 | 统一执行网页和 Electron 测试，按需求选择启动方式 | Codex + `gpt-6.2-sol`，medium |
 | secretary 秘书（后台服务） | 飞书消息意图识别、批量传话、总览答疑 | omp + `jc-gpt/gpt-6-luna`，medium |
