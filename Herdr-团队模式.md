@@ -174,7 +174,7 @@ flowchart TD
 | 用哪个角色 | 网页和桌面统一由 `test` 执行；涉及桌面主进程、preload、安装更新或明确要求时才启动 Electron；两者都涉及则分别覆盖 |
 | 怎么启动 | 按各仓库 `AGENTS.md` 规定的命令在本任务独立 worktree 直接启动（受固定端口如 `3001` 约束时先核实端口空闲），测完关闭，不为启动本地服务或无安装包打扰你；web-v1 普通测试用 `pnpm run start:web:develop`，桌面测试用 `pnpm run start:develop` |
 | 环境与走查深度 | 默认只测 `herdr-project.yaml` 中未标 `default: false` 的站点（如国内测试站），未点名时不测 `default: false` 站点也不因缺其账号阻塞；纯局部显隐/文案微调只验真实目标页面，不额外造大批量假数据跑多窗口全套重测 |
-| 浏览器和账号 | 工具按全局规则选择（网页只用 Ego Lite，Electron 桌面窗口用 Computer Use）；测试账号由调度者用 `scripts/test-account.py` 领取（涉及计费/权限场景可按 `free`、`paid`、`plus-trial`、`region:cn`、`region:intl` 等标签一步筛选，实测套餐变化用 `tag` 子命令标注），测试员用 `scripts/test-browser.py --mode ego`（或独立 profile）从本机凭据文件/钥匙串自动脱敏读取密码完成登录（命令行与输出只显掩码账号，不录输密过程、也不要求轮换测试号密码），仅真人专属验证码等无法自理场景才请你在就绪窗口登录；测试站点带入旧登录态时可用 `--clear-origin` 只清该非生产测试站点的单域登录态切换账号 |
+| 浏览器和账号 | 工具按全局规则选择（网页只用已运行的默认 Ego Lite，严禁手动多开/重启 `ego lite.app`、传 `--user-data-dir` / `--ego-server-name` 或新建浏览器个人资料；Electron 桌面窗口用 Computer Use）；测试账号由调度者用 `scripts/test-account.py` 领取（涉及计费/权限场景可按 `free`、`paid`、`plus-trial`、`region:cn`、`region:intl` 等标签一步筛选，实测套餐变化用 `tag` 子命令标注），测试员用 `scripts/test-browser.py --mode ego` 从本机凭据文件/钥匙串自动脱敏读取密码完成登录（命令行与输出只显掩码账号，不录输密过程、也不要求轮换测试号密码），仅真人专属验证码等无法自理场景才请你在就绪窗口登录；需要换号或验收未登录/匿名状态时，核对无同站并发后只清该非生产测试站点的单域存储与 Cookie（可用 `--clear-origin`），不另起浏览器实例 |
 | 测试经验 | 每个任务一份 `test/howto.md`、每个项目一份 `.hwf/test-data.md`，开测前读、收尾前补 |
 | 会话长度 | 每次测试（含复测）开新会话，只有等用户登录这类中途答复才留在原会话；上下文压缩参数以角色配置为准 |
 
